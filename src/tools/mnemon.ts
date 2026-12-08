@@ -5,7 +5,7 @@
  * mutations (append / insertAfter / replace / remove). Body content is authored
  * as Markdown; the server canonicalizes it to the rich document model. Mentions
  * use @[label](mnemon:<entryId>); images use ![caption](asset:<assetId>@<campaignId>)
- * (upload the asset first — inline base64 is not accepted in Markdown).
+ * (upload it first with upload_campaign_asset — inline base64 is not accepted in Markdown).
  */
 
 import { z } from "zod";
@@ -366,7 +366,7 @@ export function describeMnemonTypes(): object {
     markdownFormat: {
       summary: "Mnemon body content is authored as Markdown (headings, lists, quotes, code fences, bold/italic/strikethrough, links). The server canonicalizes it to the rich document model; do not send HTML.",
       mentions: "Link to another mnemon with @[label](mnemon:<entryId>) — label is display text, the id is the target entry id from get_mnemon / list_mnemons.",
-      images: "Embed an uploaded asset with ![caption](asset:<assetId>@<campaignId>). Upload the image first via the campaign asset tool, then reference it — inline base64 / data: URLs are not accepted in Markdown.",
+      images: "Embed an uploaded asset with ![caption](asset:<assetId>@<campaignId>). Upload the image first with upload_campaign_asset, then reference it — inline base64 / data: URLs are not accepted in Markdown.",
     },
     blockOps: {
       tool: "update_mnemons_content",
@@ -614,7 +614,7 @@ const createCommon = {
     .min(1)
     .describe(
       "Body content as Markdown. Mentions: @[label](mnemon:<entryId>). " +
-        "Images: ![caption](asset:<assetId>@<campaignId>) — upload the asset first."
+        "Images: ![caption](asset:<assetId>@<campaignId>) — upload it first with upload_campaign_asset."
     ),
   visibility: visibilityEnum,
   tags: tagsSchema,

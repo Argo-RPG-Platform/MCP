@@ -195,6 +195,12 @@ import {
   updateSessionInputSchema,
   type CampaignSession,
 } from "./tools/calendar.js";
+import {
+  uploadCampaignAsset,
+  uploadCampaignAssetInputSchema,
+  uploadCampaignAssetOutputSchema,
+  type UploadCampaignAssetResult,
+} from "./tools/asset.js";
 
 type ToolTextContent = Array<{ type: "text"; text: string }>;
 type ToolStructuredContent = Record<string, unknown>;
@@ -1058,7 +1064,7 @@ export function createServer(): McpServer {
       description:
         "Edit the body content of one or more mnemon entries. Each item carries an entryId and an ordered list of ops (append, insertAfter, replace, remove) applied atomically per entry. " +
         "Op content is authored as Markdown (headings, lists, quotes, code fences, bold/italic, links) — do NOT send HTML. " +
-        "Mentions: @[label](mnemon:<entryId>). Images: ![caption](asset:<assetId>@<campaignId>) — upload the asset first; inline base64 / data: URLs are not accepted. " +
+        "Mentions: @[label](mnemon:<entryId>). Images: ![caption](asset:<assetId>@<campaignId>) — upload it first with upload_campaign_asset; inline base64 / data: URLs are not accepted. " +
         "Node addressing: get body-node ids from get_mnemon, then target them in replace/remove/insertAfter. A single op's Markdown may produce several nodes; new nodes get fresh server-generated ids (replace keeps the original id on the first new node). " +
         "On a bad op (missing blockId, unknown op, etc.) the whole entry's batch is rejected with the failedOpIndex; no partial mutation per entry. See describe_mnemon_types.blockOps for the full vocabulary.",
       inputSchema: updateMnemonsContentInputSchema.shape,
@@ -1070,6 +1076,32 @@ export function createServer(): McpServer {
       runTool(
         () => updateMnemonsContent(input),
         (resp: MnemonBulkResponse) => fmtBulkResponse(resp, "Content update")
+      )
+  );
+
+  // Asset upload — the only way to get a picture into a campaign so a mnemon
+  // body can embed it. openWorldHint: it downloads from a caller-given URL.
+  server.registerTool(
+    "upload_campaign_asset",
+    {
+      description:
+        "Upload an image (PNG, JPEG, WebP or GIF, at most 10 MB) to a campaign's asset library, from a public https URL " +
+        "(the server downloads it) or as base64 for a small local file. Returns the assetId and a ready Markdown snippet " +
+        "![caption](asset:<assetId>@<campaignId>) to put in a mnemon body with update_mnemons_content (or the markdown of a create_* tool). " +
+        "Link the image file itself, not a page about it. Upload each image once and reuse its assetId wherever it appears.",
+      inputSchema: uploadCampaignAssetInputSchema.shape,
+      outputSchema: uploadCampaignAssetOutputSchema,
+      ...named("Upload campaign image", { ...WRITE_SAFE, openWorldHint: true }),
+      _meta: WRITE_META,
+    },
+    (input) =>
+      runTool(
+        () => uploadCampaignAsset(input),
+        (asset: UploadCampaignAssetResult) =>
+          withStructuredContent(
+            `Uploaded ${asset.filename} (${asset.contentType}, ${asset.sizeBytes} bytes). Embed it with: ${asset.markdown}`,
+            asset
+          )
       )
   );
 
