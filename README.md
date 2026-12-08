@@ -284,6 +284,7 @@ This server exposes tools across campaigns, mnemons, sessions, guilds, friends, 
 - `update_*_mnemons` (`campaign.write`) updates typed/meta fields for those mnemon entry types; the quest tools also write a quest's objectives, reward chips, background and GM notes
 - `set_quest_objective_state` (`campaign.write`) ticks, fails or reopens one quest objective by its id
 - `update_mnemons_content` (`campaign.write`) edits mnemon content blocks
+- `upload_campaign_asset` (`campaign.write`) uploads an image (from an https URL or base64) to the campaign library, for embedding in mnemon content
 - `create_mnemon_relationship` (`campaign.write`) creates a relationship between entries
 - `delete_mnemon_relationship` (`campaign.write`) deletes a relationship by ID
 

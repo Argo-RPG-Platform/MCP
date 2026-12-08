@@ -48,10 +48,10 @@ describe("MCP server output schemas", () => {
     ]);
   });
 
-  it("advertises outputSchema for all 65 tools", async () => {
+  it("advertises outputSchema for all 66 tools", async () => {
     const result = await client.listTools();
 
-    expect(result.tools).toHaveLength(65);
+    expect(result.tools).toHaveLength(66);
     expect(result.tools.every((tool) => tool.outputSchema)).toBe(true);
   });
 
